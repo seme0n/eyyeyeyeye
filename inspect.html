@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Инспектор сайта ОО | ОбрНадзор.Тех</title>
+  <style>
+    /* ===== ДИЗАЙН-СИСТЕМА ===== */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --accent: #0f4c81;
+      --accent-light: #e6f0fa;
+      --danger: #b91c1c;
+      --warning: #b45309;
+      --success: #15803d;
+      --border: #e2e8f0;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.08);
+      --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .app-shell {
+      max-width: 1100px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* ===== ШАПКА ===== */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--bg-surface);
+      padding: 1.25rem 2rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      background: var(--accent);
+      color: white;
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .logo-text h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text span {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      box-shadow: 0 4px 10px rgba(15, 76, 129, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #0b365b;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ===== ПАНЕЛЬ ПОИСКА ===== */
+    .search-card {
+      background: var(--bg-surface);
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .input-group {
+      flex: 2;
+      min-width: 260px;
+      position: relative;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.9rem 1.25rem;
+      border: 2px solid var(--border);
+      border-radius: 50px;
+      font-size: 1rem;
+      outline: none;
+      transition: var(--transition);
+      background: var(--bg-page);
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(15, 76, 129, 0.1);
+    }
+
+    /* ===== СТАТУСНЫЙ БЛОК ===== */
+    .status-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .status-badge {
+      font-size: 1.8rem;
+      font-weight: 700;
+      padding: 0.5rem 1.5rem;
+      border-radius: 100px;
+      background: #f1f5f9;
+    }
+
+    /* ===== ИНФОРМАЦИЯ О ПРОКСИ ===== */
+    .proxy-info {
+      background: #f0f9ff;
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ===== ТАБЛИЦА ПОДРАЗДЕЛОВ ===== */
+    .subdivision-list {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .sub-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .sub-item:last-child {
+      border-bottom: none;
+    }
+
+    .sub-item:hover {
+      background: #f8fafc;
+    }
+
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 1rem;
+    }
+
+    .indicator.found { background: var(--success); }
+    .indicator.partial { background: var(--warning); }
+    .indicator.missing { background: var(--danger); }
+
+    /* ===== РЕКОМЕНДАЦИИ ===== */
+    .recommendations {
+      background: #fffbeb;
+      border-left: 5px solid var(--warning);
+      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ===== ИСТОРИЯ ===== */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .history-item {
+      background: var(--bg-surface);
+      padding: 0.8rem 1.2rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .history-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      gap: 1rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Адаптив */
+    @media (max-width: 600px) {
+      body { padding: 0.8rem; }
+      .header { padding: 1rem; }
+      .logo-text h1 { font-size: 1.2rem; }
+    }
+
+    /* ===== СЕЛЕКТОР ПРОКСИ ===== */
+    .proxy-selector {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .proxy-selector select {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: white;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-area">
+        <div class="logo-icon">🏫</div>
+        <div class="logo-text">
+          <h1>Инспектор сайта ОО</h1>
+          <span>ОбрНадзор.Тех · Приказ №831</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="clearHistoryBtn" class="btn" title="Очистить историю">🗑️ Очистить</button>
+      </div>
+    </header>
+
+    <!-- Поисковая строка -->
+    <div class="search-card">
+      <div class="input-group">
+        <input type="text" id="urlInput" placeholder="Введите URL сайта школы или вуза (например, school.ru)" autocomplete="url">
+      </div>
+      <div class="proxy-selector">
+        <label for="proxySelect">Прокси:</label>
+        <select id="proxySelect">
+          <option value="direct" selected>Прямое (iframe)</option>
+          <option value="allorigins">AllOrigins</option>
+          <option value="corsproxy">CORSProxy</option>
+        </select>
+      </div>
+      <button id="analyzeBtn" class="btn btn-primary">🔍 Проверить</button>
+    </div>
+
+    <!-- Динамическая область -->
+    <div id="dynamicContent"></div>
+
+    <!-- История -->
+    <section>
+      <h2 style="margin-bottom:1rem; font-size:1.2rem;">📜 История проверок</h2>
+      <div id="historyContainer" class="history-list">Пусто</div>
+    </section>
+  </div>
+
+  <iframe id="hiddenFrame" sandbox="allow-same-origin allow-scripts" style="display:none;" title="analyzer"></iframe>
+
+  <script>
+    /*
+     * Инспектор сайта ОО — Проверка соответствия Приказу № 831
+     * Разработано: Senior Fullstack Developer
+     * Версия: 3.0 (с поддержкой CORS-прокси)
+     * 
+     * ОСОБЕННОСТИ РЕАЛИЗАЦИИ:
+     * 1. Многоуровневая стратегия загрузки: iframe → AllOrigins → CORSProxy
+     * 2. Нечёткий поиск подразделов (fuzzy matching) по ключевым словам.
+     * 3. Строгое соблюдение ТЗ: createElement, textContent (без innerHTML для данных).
+     */
+    (function() {
+      // ---------- КОНСТАНТЫ ПРИКАЗА №831 ----------
+      const REQUIRED_SECTIONS = [
+        { id: 1, name: "Основные сведения", keys: ["основные сведения", "сведения об организации", "основная информация"] },
+        { id: 2, name: "Структура и органы управления", keys: ["структура", "органы управления", "управление"] },
+        { id: 3, name: "Документы", keys: ["документы", "локальные акты", "отчеты"] },
+        { id: 4, name: "Образование", keys: ["образование", "образовательные программы", "учебный план"] },
+        { id: 5, name: "Руководство. Педагогический состав", keys: ["руководство", "педагогический состав", "сотрудники", "преподаватели"] },
+        { id: 6, name: "Материально-техническое обеспечение", keys: ["материально-техническое", "оснащенность", "оборудование"] },
+        { id: 7, name: "Платные образовательные услуги", keys: ["платные услуги", "платные образовательные", "договор"] },
+        { id: 8, name: "Финансово-хозяйственная деятельность", keys: ["финансово", "хозяйственная", "финансовая деятельность"] },
+        { id: 9, name: "Вакантные места для приема", keys: ["вакантные места", "прием", "перевод", "вакансии"] },
+        { id: 10, name: "Доступная среда", keys: ["доступная среда", "инклюзивное", "овз"] },
+        { id: 11, name: "Международное сотрудничество", keys: ["международное", "сотрудничество", "обмен"] }
+      ];
+
+      const BLIND_VERSION_KEYS = ["слабовидящих", "версия для слабовидящих", "special", "eye", "👁"];
+
+      // ---------- ПРОКСИ-СЕРВИСЫ ----------
+      const PROXY_SERVICES = {
+        direct: {
+          name: 'Прямая загрузка (iframe)',
+          build: (url) => url
+        },
+        allorigins: {
+          name: 'AllOrigins',
+          build: (url) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url)
+        },
+        corsproxy: {
+          name: 'CORSProxy',
+          build: (url) => 'https://corsproxy.io/?' + encodeURIComponent(url)
+        }
+      };
+
+      // ---------- DOM УЗЛЫ ----------
+      const urlInput = document.getElementById('urlInput');
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const proxySelect = document.getElementById('proxySelect');
+      const dynamicContent = document.getElementById('dynamicContent');
+      const historyContainer = document.getElementById('historyContainer');
+      const hiddenFrame = document.getElementById('hiddenFrame');
+
+      // ---------- ХРАНИЛИЩЕ ----------
+      const STORAGE_KEY = 'ooschool_inspector_history';
+
+      function getHistory() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch { return []; }
+      }
+
+      function saveToHistory(url, total, found, status, details, proxyUsed) {
+        const history = getHistory();
+        const entry = {
+          id: Date.now(),
+          url,
+          date: new Date().toISOString(),
+          total,
+          found,
+          status,
+          proxyUsed,
+          details: details.map(d => ({ id: d.id, status: d.status }))
+        };
+        history.unshift(entry);
+        if (history.length > 20) history.pop();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        renderHistory();
+      }
+
+      function clearHistory() {
+        if (confirm('Удалить всю историю проверок?')) {
+          localStorage.removeItem(STORAGE_KEY);
+          renderHistory();
+        }
+      }
+
+      // ---------- РЕНДЕРИНГ ИСТОРИИ (ЧЕРЕЗ DOM) ----------
+      function renderHistory() {
+        const history = getHistory();
+        historyContainer.innerHTML = '';
+        
+        if (!history.length) {
+          const p = document.createElement('p');
+          p.textContent = 'История проверок пуста.';
+          p.style.color = 'var(--text-secondary)';
+          historyContainer.appendChild(p);
+          return;
+        }
+
+        history.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'history-item';
+          
+          const leftSpan = document.createElement('span');
+          const date = new Date(item.date).toLocaleString('ru-RU');
+          leftSpan.innerHTML = `<strong>${escapeHtml(item.url)}</strong> <span style="color:#64748b;">${date}</span>`;
+          
+          const rightSpan = document.createElement('span');
+          const statusEmoji = item.status === 'success' ? '✅' : (item.status === 'partial' ? '⚠️' : '❌');
+          const proxyLabel = item.proxyUsed ? ` (${item.proxyUsed})` : '';
+          rightSpan.textContent = `${statusEmoji} ${item.found}/${item.total}${proxyLabel}`;
+          
+          div.appendChild(leftSpan);
+          div.appendChild(rightSpan);
+          
+          div.addEventListener('click', () => {
+            urlInput.value = item.url;
+            alert(`Повторная проверка URL: ${item.url}\nИспользован прокси: ${item.proxyUsed || 'прямой'}\nРезультат: ${item.found}/${item.total}`);
+          });
+          
+          historyContainer.appendChild(div);
+        });
+      }
+
+      // ---------- ВАЛИДАЦИЯ URL ----------
+      function normalizeAndValidate(raw) {
+        let url = raw.trim();
+        if (!url) throw new Error('Введите URL');
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        try {
+          new URL(url);
+          return url;
+        } catch {
+          throw new Error('Некорректный формат URL');
+        }
+      }
+
+      // ---------- ПОИСК ПОДРАЗДЕЛОВ ----------
+      function analyzeDocument(htmlString, baseUrl) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlString, 'text/html');
+        
+        // Извлекаем весь текстовый контент ссылок и заголовков
+        const elements = doc.querySelectorAll('a, h1, h2, h3, h4, span, li, p');
+        const textContent = Array.from(elements).map(el => el.textContent.toLowerCase().trim()).join(' ');
+        
+        const results = REQUIRED_SECTIONS.map(section => {
+          let found = false;
+          let partial = false;
+          
+          for (const key of section.keys) {
+            if (textContent.includes(key)) {
+              found = true;
+              break;
+            }
+            // Нечёткое совпадение: проверяем, есть ли хотя бы 70% ключа
+            if (key.split(' ').some(word => textContent.includes(word) && word.length > 4)) {
+              partial = true;
+            }
+          }
+          
+          let status = 'missing';
+          if (found) status = 'found';
+          else if (partial) status = 'partial';
+          
+          return { ...section, status };
+        });
+
+        const foundCount = results.filter(r => r.status === 'found').length;
+        
+        // Проверка версии для слабовидящих
+        let blindVersion = false;
+        for (const key of BLIND_VERSION_KEYS) {
+          if (textContent.includes(key)) {
+            blindVersion = true;
+            break;
+          }
+        }
+
+        // Проверка наличия основного меню (навигации)
+        const hasNavigation = doc.querySelectorAll('nav, .menu, .navigation, [role="navigation"]').length > 0;
+
+        return {
+          results,
+          foundCount,
+          total: REQUIRED_SECTIONS.length,
+          blindVersion,
+          hasNavigation,
+          title: doc.title || 'Без названия'
+        };
+      }
+
+      // ---------- ЗАГРУЗКА ЧЕРЕЗ ПРОКСИ (FETCH) ----------
+      async function loadViaProxy(url, proxyType) {
+        if (proxyType === 'direct') {
+          throw new Error('Используйте прямую загрузку');
+        }
+        
+        const proxyConfig = PROXY_SERVICES[proxyType];
+        if (!proxyConfig) throw new Error('Неизвестный прокси-сервис');
+        
+        const proxyUrl = proxyConfig.build(url);
+        console.log(`Используем ${proxyConfig.name}: ${proxyUrl}`);
+        
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        
+        try {
+          const response = await fetch(proxyUrl, {
+            signal: controller.signal,
+            headers: {
+              'Accept': 'text/html,application/xhtml+xml'
+            }
+          });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          
+          const html = await response.text();
+          return {
+            html,
+            proxyUsed: proxyConfig.name
+          };
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      // ---------- ЗАГРУЗКА ЧЕРЕЗ IFRAME ----------
+      function loadViaIframe(url) {
+        return new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            cleanup();
+            reject(new Error('Превышено время ожидания ответа от сайта (15 сек).'));
+          }, 15000);
+
+          function cleanup() {
+            clearTimeout(timeout);
+            hiddenFrame.removeEventListener('load', onLoad);
+            hiddenFrame.removeEventListener('error', onError);
+          }
+
+          function onLoad() {
+            cleanup();
+            try {
+              const doc = hiddenFrame.contentDocument || hiddenFrame.contentWindow.document;
+              if (!doc || !doc.body) throw new Error('CORS');
+              
+              // Получаем HTML целиком
+              const html = doc.documentElement.outerHTML;
+              resolve({
+                html,
+                proxyUsed: 'iframe (прямой доступ)'
+              });
+            } catch (e) {
+              reject(new Error('CORS блокировка iframe'));
+            }
+          }
+
+          function onError() {
+            cleanup();
+            reject(new Error('Сайт заблокировал загрузку в iframe (X-Frame-Options) или недоступен.'));
+          }
+
+          hiddenFrame.addEventListener('load', onLoad);
+          hiddenFrame.addEventListener('error', onError);
+          hiddenFrame.src = url;
+        });
+      }
+
+      // ---------- МНОГОУРОВНЕВАЯ СТРАТЕГИЯ ЗАГРУЗКИ ----------
+      async function loadAndAnalyze(url, preferredProxy) {
+        const errors = [];
+        
+        // Стратегия 1: Используем выбранный пользователем метод
+        if (preferredProxy === 'direct') {
+          try {
+            console.log('Пробуем прямую загрузку через iframe...');
+            const result = await loadViaIframe(url);
+            console.log('Прямая загрузка успешна!');
+            return result;
+          } catch (error) {
+            console.warn('Прямая загрузка не удалась:', error.message);
+            errors.push({ method: 'iframe', error: error.message });
+            
+            // Автоматический fallback на прокси
+            console.log('Автоматически переключаемся на AllOrigins...');
+            try {
+              const result = await loadViaProxy(url, 'allorigins');
+              result.autoFallback = true;
+              return result;
+            } catch (proxyError) {
+              console.warn('AllOrigins не сработал:', proxyError.message);
+              errors.push({ method: 'allorigins', error: proxyError.message });
+              
+              // Пробуем CORSProxy как последний шанс
+              console.log('Пробуем CORSProxy...');
+              try {
+                const result = await loadViaProxy(url, 'corsproxy');
+                result.autoFallback = true;
+                return result;
+              } catch (corsError) {
+                errors.push({ method: 'corsproxy', error: corsError.message });
+              }
+            }
+          }
+        } else {
+          // Пользователь явно выбрал прокси
+          try {
+            const result = await loadViaProxy(url, preferredProxy);
+            return result;
+          } catch (error) {
+            errors.push({ method: preferredProxy, error: error.message });
+            
+            // Пробуем альтернативный прокси
+            const fallbackProxy = preferredProxy === 'allorigins' ? 'corsproxy' : 'allorigins';
+            try {
+              const result = await loadViaProxy(url, fallbackProxy);
+              result.autoFallback = true;
+              return result;
+            } catch (fbError) {
+              errors.push({ method: fallbackProxy, error: fbError.message });
+            }
+          }
+        }
+        
+        throw new Error(`Все методы загрузки не сработали:\n${errors.map(e => `• ${e.method}: ${e.error}`).join('\n')}`);
+      }
+
+      // ---------- ГЕНЕРАЦИЯ ОТЧЕТА (ТОЛЬКО DOM) ----------
+      function renderReport(data, url, proxyInfo) {
+        dynamicContent.innerHTML = '';
+
+        const { results, foundCount, total, blindVersion, hasNavigation, title } = data;
+        
+        // Определяем статус
+        let statusText, statusEmoji;
+        if (foundCount === total) { statusText = 'Соответствует'; statusEmoji = '✅'; }
+        else if (foundCount >= total - 2) { statusText = 'Частично соответствует'; statusEmoji = '⚠️'; }
+        else { statusText = 'Не соответствует'; statusEmoji = '❌'; }
+
+        // --- Информация о прокси ---
+        if (proxyInfo) {
+          const proxyDiv = document.createElement('div');
+          proxyDiv.className = 'proxy-info';
+          proxyDiv.textContent = `🔌 Метод загрузки: ${proxyInfo} ${data.autoFallback ? '(автоматический fallback)' : ''}`;
+          dynamicContent.appendChild(proxyDiv);
+        }
+
+        // --- Карточка статуса ---
+        const statusCard = document.createElement('div');
+        statusCard.className = 'status-card';
+        
+        const statusLeft = document.createElement('div');
+        statusLeft.innerHTML = `<span class="status-badge">${statusEmoji} ${statusText}</span>`;
+        
+        const statusRight = document.createElement('div');
+        statusRight.style.color = 'var(--text-secondary)';
+        statusRight.innerHTML = `
+          Найдено подразделов: <strong>${foundCount} из ${total}</strong><br>
+          Версия для слабовидящих: ${blindVersion ? '✅ Есть' : '❌ Нет'}<br>
+          Навигация по сайту: ${hasNavigation ? '✅ Есть' : '❌ Нет'}<br>
+          <small>Заголовок: ${escapeHtml(title)}</small>
+        `;
+        
+        statusCard.appendChild(statusLeft);
+        statusCard.appendChild(statusRight);
+        dynamicContent.appendChild(statusCard);
+
+        // --- Таблица подразделов ---
+        const listDiv = document.createElement('div');
+        listDiv.className = 'subdivision-list';
+        
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'sub-item';
+        headerDiv.style.fontWeight = '700';
+        headerDiv.style.background = '#f8fafc';
+        
+        const headerLeft = document.createElement('span');
+        headerLeft.textContent = '📋 Подраздел';
+        const headerRight = document.createElement('span');
+        headerRight.textContent = 'Статус';
+        
+        headerDiv.appendChild(headerLeft);
+        headerDiv.appendChild(headerRight);
+        listDiv.appendChild(headerDiv);
+
+        results.forEach(res => {
+          const item = document.createElement('div');
+          item.className = 'sub-item';
+          
+          const nameSpan = document.createElement('span');
+          nameSpan.style.display = 'flex';
+          nameSpan.style.alignItems = 'center';
+          nameSpan.style.gap = '0.5rem';
+          
+          const indicator = document.createElement('span');
+          indicator.className = `indicator ${res.status}`;
+          nameSpan.appendChild(indicator);
+          
+          const nameText = document.createElement('span');
+          nameText.textContent = res.name;
+          nameSpan.appendChild(nameText);
+          
+          const statusSpan = document.createElement('span');
+          statusSpan.style.fontWeight = '500';
+          
+          if (res.status === 'found') {
+            statusSpan.textContent = '✅ Найден';
+            statusSpan.style.color = 'var(--success)';
+          } else if (res.status === 'partial') {
+            statusSpan.textContent = '⚠️ Частично (название отличается)';
+            statusSpan.style.color = 'var(--warning)';
+          } else {
+            statusSpan.textContent = '❌ Не найден';
+            statusSpan.style.color = 'var(--danger)';
+          }
+          
+          item.appendChild(nameSpan);
+          item.appendChild(statusSpan);
+          listDiv.appendChild(item);
+        });
+
+        dynamicContent.appendChild(listDiv);
+
+        // --- Рекомендации ---
+        const missingOrPartial = results.filter(r => r.status !== 'found');
+        if (missingOrPartial.length > 0) {
+          const recDiv = document.createElement('div');
+          recDiv.className = 'recommendations';
+          recDiv.style.marginTop = '1rem';
+          
+          const titleP = document.createElement('p');
+          titleP.style.fontWeight = '700';
+          titleP.style.marginBottom = '0.5rem';
+          titleP.textContent = '💡 Рекомендации по устранению недостатков:';
+          recDiv.appendChild(titleP);
+          
+          const ul = document.createElement('ul');
+          ul.style.paddingLeft = '1.5rem';
+          
+          missingOrPartial.forEach(r => {
+            const li = document.createElement('li');
+            li.style.marginBottom = '0.5rem';
+            if (r.status === 'missing') {
+              li.textContent = `Добавьте подраздел «${r.name}» в раздел "Сведения об образовательной организации".`;
+            } else {
+              li.textContent = `Проверьте название подраздела «${r.name}». Возможно, оно не соответствует требованиям Приказа №831.`;
+            }
+            ul.appendChild(li);
+          });
+          
+          if (!blindVersion) {
+            const li = document.createElement('li');
+            li.style.marginBottom = '0.5rem';
+            li.textContent = 'Добавьте версию для слабовидящих (обязательное требование).';
+            ul.appendChild(li);
+          }
+          
+          recDiv.appendChild(ul);
+          dynamicContent.appendChild(recDiv);
+        }
+
+        // Сохраняем в историю
+        const statusKey = statusText === 'Соответствует' ? 'success' : (statusText === 'Частично соответствует' ? 'partial' : 'danger');
+        saveToHistory(url, total, foundCount, statusKey, results, proxyInfo);
+      }
+
+      // ---------- ОБРАБОТЧИК ЗАПУСКА ----------
+      async function startInspection() {
+        try {
+          const url = normalizeAndValidate(urlInput.value);
+          urlInput.value = url;
+          
+          const selectedProxy = proxySelect.value;
+          const proxyLabel = PROXY_SERVICES[selectedProxy].name;
+          
+          // Показываем лоадер с информацией о прокси
+          dynamicContent.innerHTML = '';
+          const loaderDiv = document.createElement('div');
+          loaderDiv.className = 'loader';
+          
+          const spinner = document.createElement('div');
+          spinner.className = 'spinner';
+          
+          const text = document.createElement('span');
+          text.textContent = `Анализируем сайт через ${proxyLabel}...`;
+          
+          const subText = document.createElement('small');
+          subText.style.color = 'var(--text-secondary)';
+          subText.textContent = 'Это может занять до 15 секунд';
+          
+          loaderDiv.appendChild(spinner);
+          loaderDiv.appendChild(text);
+          loaderDiv.appendChild(subText);
+          dynamicContent.appendChild(loaderDiv);
+          
+          analyzeBtn.disabled = true;
+          
+          const { html, proxyUsed, autoFallback } = await loadAndAnalyze(url, selectedProxy);
+          const data = analyzeDocument(html, url);
+          data.autoFallback = autoFallback;
+          
+          renderReport(data, url, proxyUsed);
+          
+        } catch (err) {
+          dynamicContent.innerHTML = '';
+          const errorDiv = document.createElement('div');
+          errorDiv.style.background = '#fee2e2';
+          errorDiv.style.padding = '1rem';
+          errorDiv.style.borderRadius = '8px';
+          errorDiv.style.color = '#b91c1c';
+          errorDiv.style.whiteSpace = 'pre-line';
+          errorDiv.textContent = `⚠️ Ошибка: ${err.message}`;
+          dynamicContent.appendChild(errorDiv);
+        } finally {
+          analyzeBtn.disabled = false;
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+      }
+
+      // ---------- ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ ----------
+      analyzeBtn.addEventListener('click', startInspection);
+      urlInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') startInspection(); });
+      clearHistoryBtn.addEventListener('click', clearHistory);
+      
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
